@@ -6,7 +6,13 @@ defaultTargets = [
     "day3",
     "day4",
     "day5",
+    "day6",
 ]
+
+[[require]]
+name = "batteries"
+scope = "leanprover-community"
+rev = "main"
 
 [[lean_lib]]
 name = "Common"
@@ -30,3 +36,7 @@ root = "Day4.Main"
 [[lean_exe]]
 name = "day5"
 root = "Day5.Main"
+
+[[lean_exe]]
+name = "day6"
+root = "Day6.Main"
