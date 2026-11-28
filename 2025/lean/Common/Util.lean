@@ -15,6 +15,9 @@ def repeatString (s : String) (n : Nat) : String :=
 def sum {α : Type} [Add α] [OfNat α 0] (s : Array α) : α :=
   s.foldl (init := 0) (· + ·)
 
+def product {α : Type} [Mul α] [OfNat α 1] (s : Array α) : α :=
+  s.foldl (init := 1) (· * ·)
+
 
 def bisectLeftBy {α β : Type} (as : Array α) (k : β) (lt : α → β → Bool) : Nat := Id.run do
   let mut lo := 0
