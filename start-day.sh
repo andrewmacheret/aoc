@@ -33,17 +33,24 @@ fi
 [ -z $DAY ] && usage 'Numeric argument DAY is required'
 [[ $DAY == 0* ]] && usage "Numeric argument DAY should not start with 0: '$DAY'"
 [[ $YEAR == 20?? ]] || usage "Numeric argument YEAR should be in format 20xx: '$YEAR'"
-[[ $LANG == python ]] || [[ $LANG == jq ]] || [[ $LANG == apl ]] || usage "Unsupported language: '$LANG'"
-which pandoc 2>&1 >/dev/null || error 'Requirement pandoc is not installed'
+[[ $LANG == python ]] || [[ $LANG == jq ]] || [[ $LANG == apl ]] || [[ $LANG == lean ]] || usage "Unsupported language: '$LANG'"
+which pandoc 2>&1 >/dev/null || error 'Requirement pandoc is not installed: Run "brew install pandoc"'
 
 FOLDER="$YEAR/$LANG/day$( printf '%02d' "$DAY" )"
+TEST_INPUT="input-test-1"
+REAL_INPUT="input-real"
+if [[ $LANG == lean ]]; then
+  FOLDER="$YEAR/$LANG/Day$DAY"
+  TEST_INPUT="input-test1.txt"
+  REAL_INPUT="input.txt"
+fi
 
 if ! [[ -d "$FOLDER" ]]; then
   echo "Creating $FOLDER/"
   mkdir -p "$FOLDER"
 fi
 
-COOKIE="$( ./get-cookies.py 'adventofcode.com' )"
+COOKIE="$( ./get-cookies.sh 'adventofcode.com' )"
 PROBLEM_DESC_URL="https://adventofcode.com/$YEAR/day/$DAY"
 CURL_ARGS="--connect-timeout 5 --max-time 5 -s"
 
@@ -69,7 +76,16 @@ for TEMPLATE_FILE in $TEMPLATE_FILES; do
   DST_FILE="${FOLDER}/${TEMPLATE_FILE#$LANG-}"
   echo "Copying $SRC_FILE to $DST_FILE"
   cp "$SRC_FILE" "$DST_FILE"
+  sed -i '' "s/DayX/Day$DAY/g" "$DST_FILE"
 done
+
+LAKEFILE="$YEAR/$LANG/lakefile.toml"
+if [[ $LANG == lean ]] && ! grep -q "\"day$DAY\"" "$LAKEFILE"; then
+  echo "Adding day$DAY to $LAKEFILE"
+  awk -v d="day$DAY" '/^defaultTargets/ {t=1} t && /^]/ {print "    \"" d "\","; t=0} {print}' "$LAKEFILE" > "$LAKEFILE.tmp"
+  mv "$LAKEFILE.tmp" "$LAKEFILE"
+  printf '\n[[lean_exe]]\nname = "day%s"\nroot = "Day%s.Main"\n' "$DAY" "$DAY" >> "$LAKEFILE"
+fi
 
 # TEMPLATE_FILE="$( ls templates/$LANG-template.* 2>/dev/null | head -1 )"
 # MAIN_FILE="$( ls $FOLDER/main.* 2>/dev/null | head -1 )"
@@ -80,19 +96,19 @@ done
 #   cp "$TEMPLATE_FILE" "$MAIN_FILE"
 # fi
 
-if ! [[ -f "$FOLDER/input-test-1" ]]; then
-  echo "Creating $FOLDER/input-test-1"
-  touch "$FOLDER/input-test-1"
+if ! [[ -f "$FOLDER/$TEST_INPUT" ]]; then
+  echo "Creating $FOLDER/$TEST_INPUT"
+  touch "$FOLDER/$TEST_INPUT"
 fi
 
-if ! [[ -f "$FOLDER/__init__.py" ]]; then
+if [[ $LANG != lean ]] && ! [[ -f "$FOLDER/__init__.py" ]]; then
   echo "Creating $FOLDER/__init__.py"
   touch "$FOLDER/__init__.py"
 fi
 
-echo "Pre-emptively creating $FOLDER/input-real"
+echo "Pre-emptively creating $FOLDER/$REAL_INPUT"
 PROBLEM_INPUT_URL="https://adventofcode.com/$YEAR/day/$DAY/input"
-curl $CURL_ARGS -H "Cookie: $COOKIE" "$PROBLEM_INPUT_URL" > "$FOLDER/input-real"
+curl $CURL_ARGS -H "Cookie: $COOKIE" "$PROBLEM_INPUT_URL" > "$FOLDER/$REAL_INPUT"
 
 echo "Waiting until it's time"
 echo
@@ -106,11 +122,11 @@ while (( "$NOW" < "$UNTIL" )); do
   sleep .1
 done
 
-echo "Creating $FOLDER/input-real"
+echo "Creating $FOLDER/$REAL_INPUT"
 PROBLEM_INPUT_URL="https://adventofcode.com/$YEAR/day/$DAY/input"
 while true; do
-  curl $CURL_ARGS -H "Cookie: $COOKIE" "$PROBLEM_INPUT_URL" > "$FOLDER/input-real"
-  if [[ "$(cat "$FOLDER/input-real")" != *"Please don't repeatedly request this endpoint"* ]]; then
+  curl $CURL_ARGS -H "Cookie: $COOKIE" "$PROBLEM_INPUT_URL" > "$FOLDER/$REAL_INPUT"
+  if [[ "$(cat "$FOLDER/$REAL_INPUT")" != *"Please don't repeatedly request this endpoint"* ]]; then
     break
   fi
   echo "Endpoint not ready yet ..."
