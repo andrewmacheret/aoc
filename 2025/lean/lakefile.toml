@@ -8,6 +8,7 @@ defaultTargets = [
     "day5",
     "day6",
     "day7",
+    "day8",
 ]
 
 [[require]]
@@ -45,3 +46,7 @@ root = "Day6.Main"
 [[lean_exe]]
 name = "day7"
 root = "Day7.Main"
+
+[[lean_exe]]
+name = "day8"
+root = "Day8.Main"

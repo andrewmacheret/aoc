@@ -1,9 +1,7 @@
 import Common.Io
 import Common.Util
 import Common.Test
-import Std.Data.HashSet
 
-open Std
 open Common.Io
 open Common.Util
 open Common.Test
