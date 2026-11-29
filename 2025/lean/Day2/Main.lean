@@ -32,7 +32,7 @@ def firstPart (i size : Nat) : Nat :=
   (s.take (s.length / size)).copy.toNat!
 
 def countAnswers (lo hi part : Nat) : Id Nat := do
-  let mut found : HashSet Nat := ∅
+  let mut found : HashSet Nat := {}
   let n := (toString hi).length
   for i in [2 : if part == 1 then 3 else n+1] do
     if n % i == 0 then
