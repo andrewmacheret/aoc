@@ -1,27 +1,24 @@
 #!/usr/bin/env python3
 
-# import networkx as nx
-# import numpy as np
-# from copy import copy, deepcopy
-# import sys
-# sys.setrecursionlimit(100000)
-
 from common.util import *
 
 
+def shortest_code(line):
+  A = [(i, c) for i, c in enumerate(line) if c != '?']
+  for r in count(1):
+    code = ['?'] * r
+    for i, c in A:
+      x = i % r
+      if code[x] == '?':
+        code[x] = c
+      elif code[x] != c:
+        break
+    else:
+      return r
+
 def solve(part, file):
-  # data = load_ints(file)
-  # data = load_custom(file)
-  # data = load_blocks(file)
-  # data = load_csv(file)
   data = load(file)
-
-  total = 0
-  for line in data:
-    total += 0
-
-  #print(data)
-  return total
+  return sum(map(shortest_code, [''.join(data)] if part else data))
 
 
 ### THE REST IS TESTS ###
@@ -29,8 +26,8 @@ def solve(part, file):
 if __name__ == "__main__":
   change_dir(__file__)
 
-  test(None, solve(part=0, file='input-test-1'))
-  # test(None, solve(part=0, file='input-real'))
+  test(16, solve(part=0, file='input-test-1'))
+  test(8023, solve(part=0, file='input-real'))
 
-  # test(None, solve(part=1, file='input-test-1'))
-  # test(None, solve(part=1, file='input-real'))
+  test(16, solve(part=1, file='input-test-2'))
+  test(1524, solve(part=1, file='input-real'))
