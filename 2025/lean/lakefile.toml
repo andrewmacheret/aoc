@@ -1,5 +1,6 @@
 name = "aoc-2025"
 version = "0.1.0"
+allowNonModules = true
 defaultTargets = [
     "day1",
     "day2",
@@ -10,12 +11,13 @@ defaultTargets = [
     "day7",
     "day8",
     "day9",
+    "day10",
 ]
 
 [[require]]
-name = "batteries"
+name = "mathlib"
 scope = "leanprover-community"
-rev = "main"
+rev = "master"
 
 [[lean_lib]]
 name = "Common"
@@ -55,3 +57,7 @@ root = "Day8.Main"
 [[lean_exe]]
 name = "day9"
 root = "Day9.Main"
+
+[[lean_exe]]
+name = "day10"
+root = "Day10.Main"
